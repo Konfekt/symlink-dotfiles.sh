@@ -61,18 +61,9 @@ done
 rmdir "$backupdir" 2>/dev/null
 )
 
-# Set safe permissions on sensible configuration files.
-chmod-safe() {
-  find "$@" -type d -print0 | xargs -0 chmod --silent 700
-  find "$@" -type f -print0 | xargs -0 chmod --silent 600
-}
-
-(
-cd "$dotdir" &&
-chmod-safe \
-  ./.gnupg \
-  ./.ssh \
-  ./.ssl \
-  ./.password-store \
-)
-
+# Set safe permissions on sensitive configuration folders.
+for name in .gnupg .ssh .ssl .password-store; do
+  [ -d "$dotdir/$name" ] || continue
+  find "$dotdir/$name" -type d -exec chmod 700 {} +
+  find "$dotdir/$name" -type f -exec chmod 600 {} +
+done
